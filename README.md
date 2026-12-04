@@ -1,7 +1,5 @@
 # SortSense-Hardware
 
-> **Status:** In Progress (Oct 2026 - Present)
-
 Modular dual-core ESP32-S3 WROOM CAM (`N16R8`) firmware and host-native unit test suite for the **SortSense Smart Waste Bin**, bridging edge camera/sensor hardware with a local fine-tuned YOLO26n inference server ([SortSense-AI_Backend](https://github.com/SortSense/SortSense-AI_Backend)) and cloud dashboard ([SortSense-Website](https://github.com/SortSense/SortSense-Website)).
 
 ---
