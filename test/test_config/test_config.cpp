@@ -1,4 +1,4 @@
-/**
+  /**
  * @file test_config.cpp
  * @brief Unit tests for SortSense hardware configuration, pinout safety, and
  * parameter invariants.
@@ -172,7 +172,7 @@ void test_camera_parameters_validity(void) {
   TEST_ASSERT_EQUAL_UINT32(2, CAM_FB_COUNT);
   TEST_ASSERT_EQUAL(CAMERA_FB_IN_PSRAM, CAM_FB_LOCATION);
   TEST_ASSERT_EQUAL(CAMERA_GRAB_LATEST, CAM_GRAB_MODE);
-  TEST_ASSERT_EQUAL_UINT32(20000000, CAM_XCLK_FREQ_HZ);
+  TEST_ASSERT_EQUAL_UINT32(16000000, CAM_XCLK_FREQ_HZ);
   TEST_ASSERT_EQUAL_INT8(1, CAM_VFLIP);
   TEST_ASSERT_EQUAL_INT8(0, CAM_HMIRROR);
 }
@@ -187,7 +187,7 @@ void test_peripheral_constants_validity(void) {
   TEST_ASSERT_EQUAL_UINT8(4, IR_BEAM_COUNT);
   TEST_ASSERT_EQUAL_UINT32(500, IR_DEBOUNCE_MS);
   TEST_ASSERT_EQUAL_STRING("/internal/verify-drop", IR_VERIFY_DROP_PATH);
-  TEST_ASSERT_EQUAL_UINT16(12, WS2812B_NUM_LEDS);
+  TEST_ASSERT_EQUAL_UINT16(1, WS2812B_NUM_LEDS);
 }
 
 /**
@@ -244,15 +244,15 @@ void test_fixed_width_type_safety(void) {
  * TC_CONF_15: Verify WebSocket vision streaming parameters.
  */
 void test_websocket_parameters_validity(void) {
-  TEST_ASSERT_EQUAL_STRING("ST-001", STATION_ID);
-  TEST_ASSERT_EQUAL_STRING("192.168.0.66", WS_HOST);
+  TEST_ASSERT_EQUAL_STRING("NTHU-SHUIMU", STATION_ID);
+  TEST_ASSERT_EQUAL_STRING("10.60.220.134", WS_HOST);
   TEST_ASSERT_EQUAL_UINT16(8000, WS_PORT);
   TEST_ASSERT_EQUAL_STRING("/ws/vision", WS_PATH);
   TEST_ASSERT_EQUAL_UINT32(500, FRAME_INTERVAL_MS);
   TEST_ASSERT_EQUAL_UINT32(3000, WS_RECONNECT_INTERVAL_MS);
-  TEST_ASSERT_EQUAL_UINT32(15000, WS_HEARTBEAT_INTERVAL_MS);
-  TEST_ASSERT_EQUAL_UINT32(3000, WS_HEARTBEAT_MIN_INTERVAL_MS);
-  TEST_ASSERT_EQUAL_UINT8(2, WS_HEARTBEAT_MAX_MISSES);
+  TEST_ASSERT_EQUAL_UINT32(30000, WS_HEARTBEAT_INTERVAL_MS);
+  TEST_ASSERT_EQUAL_UINT32(10000, WS_HEARTBEAT_MIN_INTERVAL_MS);
+  TEST_ASSERT_EQUAL_UINT8(4, WS_HEARTBEAT_MAX_MISSES);
 
   TEST_ASSERT_EQUAL_INT8(0, BIN_INDEX_PLASTIC);
   TEST_ASSERT_EQUAL_INT8(1, BIN_INDEX_PAPER);
@@ -264,6 +264,32 @@ void test_websocket_parameters_validity(void) {
   TEST_ASSERT_EQUAL_STRING("paper", BIN_NAME_PAPER);
   TEST_ASSERT_EQUAL_STRING("metal", BIN_NAME_METAL);
   TEST_ASSERT_EQUAL_STRING("general", BIN_NAME_GENERAL);
+}
+
+/**
+ * TC_CONF_16: Verify ToF calibration and fill percentage calculation.
+ */
+void test_tof_calibration_and_fill_levels(void) {
+  TEST_ASSERT_EQUAL_UINT16(221, BIN_EMPTY_MM);
+  TEST_ASSERT_EQUAL_UINT16(225, BIN_EMPTY_MM_PER_BIN[0]);
+  TEST_ASSERT_EQUAL_UINT16(219, BIN_EMPTY_MM_PER_BIN[1]);
+  TEST_ASSERT_EQUAL_UINT16(163, BIN_EMPTY_MM_PER_BIN[2]);
+  TEST_ASSERT_EQUAL_UINT16(216, BIN_EMPTY_MM_PER_BIN[3]);
+  TEST_ASSERT_EQUAL_UINT16(50, BIN_FULL_MM);
+  TEST_ASSERT_EQUAL_UINT32(5000, TOF_REPORT_INTERVAL_MS);
+  TEST_ASSERT_EQUAL_UINT32(500, TOF_TIMEOUT_MS);
+  TEST_ASSERT_EQUAL_UINT32(33000, TOF_TIMING_BUDGET_US);
+
+  // Empty container reports exactly 0%
+  TEST_ASSERT_EQUAL_UINT8(0, calculate_fill_percentage(BIN_EMPTY_MM));
+  TEST_ASSERT_EQUAL_UINT8(0, calculate_fill_percentage(300));
+
+  // Full container reports 100%
+  TEST_ASSERT_EQUAL_UINT8(100, calculate_fill_percentage(BIN_FULL_MM));
+  TEST_ASSERT_EQUAL_UINT8(100, calculate_fill_percentage(20));
+
+  // Half full reports 50% (221 - 50 = 171 span -> 136 mm)
+  TEST_ASSERT_EQUAL_UINT8(50, calculate_fill_percentage(136));
 }
 
 int main(void) {
@@ -283,5 +309,6 @@ int main(void) {
   RUN_TEST(test_system_and_freertos_constants);
   RUN_TEST(test_fixed_width_type_safety);
   RUN_TEST(test_websocket_parameters_validity);
+  RUN_TEST(test_tof_calibration_and_fill_levels);
   return UNITY_END();
 }
