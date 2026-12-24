@@ -51,7 +51,7 @@ static void onWebSocketEvent(WStype_t type, uint8_t *payload, size_t length) {
     int binIndex = -1;
     char category[32] = {0};
     float confidence = 0.0f;
-
+/*
     if (network_parse_classification_json(payload, length, &binIndex, category,
                                           sizeof(category), &confidence)) {
       Serial.printf("[AI RESULT] Category: %s | Bin: %d | Conf: %.2f\n",
@@ -64,6 +64,7 @@ static void onWebSocketEvent(WStype_t type, uint8_t *payload, size_t length) {
       Serial.printf("[WS] Received unparseable JSON (len=%u)\n",
                     static_cast<uint32_t>(length));
     }
+*/
     break;
   }
 
@@ -114,7 +115,7 @@ esp_err_t network_init(const char *host, uint16_t port, const char *path) {
 
 void network_loop(void) {
   if (s_wsMutex != nullptr) {
-    if (xSemaphoreTake(s_wsMutex, pdMS_TO_TICKS(10)) == pdTRUE) {
+    if (xSemaphoreTake(s_wsMutex, pdMS_TO_TICKS(100)) == pdTRUE) {
       s_webSocket.loop();
       xSemaphoreGive(s_wsMutex);
     }

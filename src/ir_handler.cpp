@@ -136,6 +136,7 @@ bool ir_send_verify_drop(int binIndex) {
     return false;
   }
 
+  http.setTimeout(5000);
   http.addHeader("Content-Type", "application/json");
 
   char payload[96];
