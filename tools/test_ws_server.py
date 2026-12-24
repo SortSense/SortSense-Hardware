@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """
-SortSense - Standalone Local AI Server & Telemetry Monitor (Phases 2 & 3)
+SortSense - Standalone Local AI Server & Telemetry Monitor
 Provides:
-  1. WebSocket Vision Endpoint: ws://<HOST>:<PORT>/ws/vision
+  - WebSocket Vision Endpoint: ws://<HOST>:<PORT>/ws/vision
      - Accepts binary JPEG frames from ESP32-S3
      - Saves most recent frame to latest.jpg for live inspection
      - Logs frame size and FPS
      - Dispatches simulated classification JSON every 3s cycling bins 0-3
-  2. Drop Verification HTTP POST Endpoint: http://<HOST>:<PORT>/internal/verify-drop
+  - Drop Verification HTTP POST Endpoint: http://<HOST>:<PORT>/internal/verify-drop
      - Receives {"station_id": "ST-001", "bin_index": 0}
      - Logs real-time trash drop verification from LM393 IR break-beam sensors
-  3. Fill-Levels Telemetry HTTP POST Endpoint: http://<HOST>:<PORT>/api/telemetry/fill-levels
+  - Fill-Levels Telemetry HTTP POST Endpoint: http://<HOST>:<PORT>/api/telemetry/fill-levels
      - Receives compartment fill percentages from 4x VL53L0X ToF laser sensors
 
 Requirements:
@@ -73,7 +73,7 @@ async def root_handler(request):
 
 async def verify_drop_handler(request):
     """
-    Phase 3B: LM393 IR Break-Beam drop verification receiver.
+    LM393 IR Break-Beam drop verification receiver.
     Contract: {"station_id": "ST-001", "bin_index": <0-3>}
     """
     try:
@@ -83,7 +83,7 @@ async def verify_drop_handler(request):
         bin_label = BIN_NAMES[bin_index] if 0 <= bin_index < len(BIN_NAMES) else "UNKNOWN"
 
         logger.info(
-            f"🎯 [DROP VERIFIED] Station: {station_id} -> "
+            f"[DROP VERIFIED] Station: {station_id} -> "
             f"Bin {bin_index} ({bin_label}) Drop confirmed via IR interrupt!"
         )
         return web.json_response({
@@ -99,14 +99,14 @@ async def verify_drop_handler(request):
 
 async def fill_levels_handler(request):
     """
-    Phase 3C: 4x VL53L0X Time-of-Flight compartment fill telemetry receiver.
+    VL53L0X Time-of-Flight compartment fill telemetry receiver.
     Contract: {"station_id": "ST-001", "fill_levels": {"plastic": 45, ...}}
     """
     try:
         data = await request.json()
         station_id = data.get("station_id", "UNKNOWN")
         levels = data.get("fill_levels", {})
-        logger.info(f"📊 [TELEMETRY] Station: {station_id} Fill Levels: {levels}")
+        logger.info(f"[TELEMETRY] Station: {station_id} Fill Levels: {levels}")
         return web.json_response({"status": "ok", "received": True})
     except Exception as e:
         logger.warning(f"Failed to process fill-levels: {e}")
@@ -115,7 +115,7 @@ async def fill_levels_handler(request):
 
 async def websocket_vision_handler(request):
     """
-    Phase 2: WebSocket camera stream endpoint.
+    WebSocket camera stream endpoint.
     Receives binary JPEG frames, saves latest.jpg, and streams classification inferences.
     """
     ws = web.WebSocketResponse(max_msg_size=10 * 1024 * 1024)
@@ -224,7 +224,7 @@ def main():
     app = make_app()
 
     print("==================================================================")
-    print("SortSense Local AI Vision Server & Drop Monitor (Phases 2 & 3)")
+    print("SortSense Local AI Vision Server & Drop Monitor")
     print(f"WebSocket Vision Stream: ws://{args.host}:{args.port}/ws/vision")
     print(f"IR Drop Verification:    http://{args.host}:{args.port}/internal/verify-drop")
     print(f"ToF Fill Telemetry:      http://{args.host}:{args.port}/api/telemetry/fill-levels")
